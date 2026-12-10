@@ -180,8 +180,9 @@ def make_data_analyst_agent(model, checkpointer: Optional[object] = None):
 
     def route_after_cleaning(state: OrchestrationState) -> str:
         """Route to EDA if cleaning succeeded, otherwise end."""
-        # TODO: Return "run_eda" or "end" based on the cleaning result.
-        raise NotImplementedError("Implement route_after_cleaning")
+        if state.get("data_cleaned") is not None:
+            return "run_eda"
+        return "end"
 
     # TODO: Assemble the graph — add nodes, set entry point, and wire edges.
     workflow = StateGraph(OrchestrationState)

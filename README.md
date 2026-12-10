@@ -52,6 +52,8 @@ OPENAI_API_KEY=sk-your-key-here
 poetry run python example_usage.py
 ```
 
+Add `--save-docs` to write the diagram to `docs/graph.png` and the printed results to `docs/sample_run.txt` (UTF-8) instead of the screen.
+
 ## Tests
 
 `poetry run pytest` runs a smoke test without a model or API key: it checks the graph's edges and that a CSV with a PII column stops before cleaning.
@@ -99,4 +101,4 @@ To enable tracing, set the LangSmith variables in your `.env` file. If they are 
 - Both sub-projects are linked as **local path dependencies** in `pyproject.toml`. When you run `poetry install`, Poetry resolves them from those local paths rather than from PyPI.
 - A PII guardrail runs before any LLM call and blocks the pipeline if sensitive columns are detected.
 - If cleaning fails, EDA is skipped.
-- Known limit: the cleaning agent adds `*_outlier` flag columns, and EDA analyses them like data (see the sample run). Fixes to the sub-projects are out of scope here (see `DECISIONS.md`).
+- Known limit: the cleaning agent adds flag columns such as `*_outlier` and `*_imputed`, and EDA analyses them like data (see the sample run). Fixes to the sub-projects are out of scope here (see `DECISIONS.md`).

@@ -23,7 +23,7 @@ Open `pyproject.toml` and point these two paths at your own Week 3 and Week 4 pr
 
 ```toml
 data-cleaning-agent = { path = "../data-cleaning-agent-start", develop = true }
-eda-workflow = { path = "../eda-workflow-start", develop = true }
+eda-workflow = { path = "../eda-first-pass/eda-workflow", develop = true }
 ```
 
 ### Install
@@ -52,6 +52,10 @@ OPENAI_API_KEY=sk-your-key-here
 poetry run python example_usage.py
 ```
 
+## Tests
+
+`poetry run pytest` runs a smoke test without a model or API key: it checks the graph's edges and that a CSV with a PII column stops before cleaning.
+
 ## Project structure
 
 ```text
@@ -62,18 +66,30 @@ data-analyst-agent/
 │   ├── __init__.py
 │   ├── guardrails.py
 │   └── orchestrator.py
+├── docs/
+│   ├── graph.png
+│   └── sample_run.txt
+├── scripts/
+│   └── check_credentials.py
+├── tests/
+│   └── test_orchestrator.py
 ├── .env.example
+├── DECISIONS.md
 ├── example_usage.py
 ├── pyproject.toml
 └── README.md
 ```
 
-- **`orchestrator.py`** — Orchestrator with TODOs to complete.
+- **`orchestrator.py`** — parent graph: shared state, PII guardrail, cleaning and EDA nodes, and the two routing functions.
 - **`guardrails.py`** — PII column detection guardrail.
 
 ## Graph visualization
 
 Running `example_usage.py` generates a `graph.png` diagram of the orchestration graph.
+
+![Orchestration graph](docs/graph.png)
+
+Dashed edges are routing decisions: the PII check ends the run if a column looks like PII, and cleaning ends it if no cleaned data comes back. A sample run on `cafe_sales.csv` is in `docs/sample_run.txt`.
 
 ## LangSmith (optional)
 
@@ -83,3 +99,4 @@ To enable tracing, set the LangSmith variables in your `.env` file. If they are 
 - Both sub-projects are linked as **local path dependencies** in `pyproject.toml`. When you run `poetry install`, Poetry resolves them from those local paths rather than from PyPI.
 - A PII guardrail runs before any LLM call and blocks the pipeline if sensitive columns are detected.
 - If cleaning fails, EDA is skipped.
+- Known limit: the cleaning agent adds `*_outlier` flag columns, and EDA analyses them like data (see the sample run). Fixes to the sub-projects are out of scope here (see `DECISIONS.md`).

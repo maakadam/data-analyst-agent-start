@@ -1,25 +1,23 @@
-Graph diagram saved to graph.png
 
 === Running Pipeline ===
 
 === Pipeline Complete ===
 
 === Cleaned Data Preview ===
-  Transaction ID    Item  ...  Price Per Unit_outlier  Total Spent_outlier
-0    TXN_1961373  coffee  ...                   False                False
-1    TXN_4977031    cake  ...                   False                False
-2    TXN_4271903  cookie  ...                   False                False
-3    TXN_7034554   salad  ...                   False                False
-4    TXN_3160411  coffee  ...                   False                False
+  Transaction ID    Item  Quantity  ...  Price Per Unit_outlier  Total Spent_outlier Item_imputed
+0    TXN_1961373  coffee       2.0  ...                   False                False        False
+1    TXN_4977031    cake       4.0  ...                   False                False        False
+2    TXN_4271903  cookie       4.0  ...                   False                False        False
+3    TXN_7034554   salad       2.0  ...                   False                False        False
+4    TXN_3160411  coffee       2.0  ...                   False                False        False
 
-[5 rows x 9 columns]
+[5 rows x 10 columns]
 
 === EDA Summary ===
-The analysis reveals a lack of variability in outlier detection metrics, with all rows showing no outliers, and a significant concentration of purchases in 'juice', which may indicate customer preference trends. Additionally, missing values in the 'Item' column and a notable spike in transactions on 2023-02-06 suggest potential data quality issues and anomalies that warrant further investigation.
+The analysis reveals significant data quality concerns, particularly with the 'Item' column where 2.9% of entries are marked as 'error' and 99.7% of the 'Item_imputed' values are zero, indicating missing or unrecorded data. Additionally, there is a concentration of transactions in the 'juice' category and a notable spike in transactions on February 6, 2023, suggesting potential anomalies or biases in purchasing behavior.
 
 === EDA Recommendations ===
-1. Investigate the outlier detection process to ensure it is functioning correctly, as all outlier columns show no variability.
-2. Address the missing values and placeholder entries in the 'Item' column by either imputing values or removing affected rows to improve data quality.
-3. Examine the pricing strategy for the 'cookie' category to understand the low total spent despite high sales volume, potentially adjusting pricing or marketing strategies.
-4. Analyze the spike in transactions on 2023-02-06 to determine if it was due to a specific event or promotion, and consider whether similar strategies could be employed in the future.
-5. Conduct a deeper analysis into customer preferences based on the concentration of purchases in 'juice' to inform inventory and marketing decisions.
+1. Investigate the 283 rows with 'error' in the 'Item' column to determine the cause of these placeholder values and rectify any data entry issues.
+2. Conduct a review of the outlier detection process, as the lack of variability in 'Quantity_outlier', 'Price Per Unit_outlier', and 'Total Spent_outlier' may indicate a need for improved methods or data quality checks.
+3. Analyze the spike in transactions on February 6, 2023, to identify any events or promotions that may have contributed to this anomaly, and assess whether similar patterns exist in other time periods.
+4. Explore the purchasing behavior further by segmenting the data by item categories to understand the bias towards 'juice' and investigate inventory management practices that may influence this trend.

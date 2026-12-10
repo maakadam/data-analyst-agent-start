@@ -7,30 +7,39 @@ A lightweight orchestration layer that chains two existing LangGraph projects in
 
 Flow: **raw CSV → PII guardrail → clean data → EDA report**
 
+## Quick look, no setup
+- `docs/sample_run.txt`: one full run on `data/cafe_sales.csv`
+- `docs/graph.png`: the orchestration graph (also below)
+- `data_analyst_agent/orchestrator.py`: the parent graph, the file to read first
+
 ## Why this project exists
 
 `DataAnalystAgent` demonstrates agent-to-agent orchestration without rewriting either sub-project. The parent graph handles state passing, input guardrails (PII detection), and conditional routing (e.g. blocking the pipeline when PII is found, or skipping EDA when cleaning fails).
+
+Built on the course starter. My part: the EDA node, routing after cleaning, the graph wiring, the smoke test, the `--save-docs` flag and `DECISIONS.md`.
 
 ## Setup
 
 ### Prerequisites
 - Python 3.10 or 3.11
 - Poetry
-- OpenAI API key
+- OpenAI API key (full run only; the tests need none)
 
-### Link your Week 3 and Week 4 projects
-Open `pyproject.toml` and point these two paths at your own Week 3 and Week 4 project folders (relative to this folder):
-
-```toml
-data-cleaning-agent = { path = "../data-cleaning-agent-start", develop = true }
-eda-workflow = { path = "../eda-first-pass/eda-workflow", develop = true }
-```
-
-### Install
-From this folder:
+### Get the code
+The two sub-projects are installed from local folders next to this one, so clone all three side by side, with these folder names:
 
 ```bash
-poetry lock
+git clone https://github.com/maakadam/data-analyst-agent-start
+git clone https://github.com/maakadam/data-cleaning-agent data-cleaning-agent-start
+git clone https://github.com/maakadam/eda-workflow eda-first-pass/eda-workflow
+```
+
+`pyproject.toml` expects these paths. To use other folders, change the two paths there and run `poetry lock`.
+
+### Install
+
+```bash
+cd data-analyst-agent-start
 poetry install
 ```
 
@@ -56,12 +65,12 @@ Add `--save-docs` to write the diagram to `docs/graph.png` and the printed resul
 
 ## Tests
 
-`poetry run pytest` runs a smoke test without a model or API key: it checks the graph's edges and that a CSV with a PII column stops before cleaning.
+`poetry run pytest` runs a smoke test without a model or API key: it checks the graph's edges and that a CSV with a PII column stops before cleaning. Needs the two sub-projects from Setup, but no API key.
 
 ## Project structure
 
 ```text
-data-analyst-agent/
+data-analyst-agent-start/
 ├── data/
 │   └── cafe_sales.csv
 ├── data_analyst_agent/
@@ -102,3 +111,4 @@ To enable tracing, set the LangSmith variables in your `.env` file. If they are 
 - A PII guardrail runs before any LLM call and blocks the pipeline if sensitive columns are detected.
 - If cleaning fails, EDA is skipped.
 - Known limit: the cleaning agent adds flag columns such as `*_outlier` and `*_imputed`, and EDA analyses them like data (see the sample run). Fixes to the sub-projects are out of scope here (see `DECISIONS.md`).
+- The sample run also shows 283 `Item` values still set to the placeholder `error`: the cleaning agent did not treat it as missing in that run.

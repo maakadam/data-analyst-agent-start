@@ -184,9 +184,25 @@ def make_data_analyst_agent(model, checkpointer: Optional[object] = None):
             return "run_eda"
         return "end"
 
-    # TODO: Assemble the graph — add nodes, set entry point, and wire edges.
+    # Assemble the graph: guardrail, then cleaning, then EDA.
     workflow = StateGraph(OrchestrationState)
 
-    raise NotImplementedError("Assemble the graph")
+    workflow.add_node("pii_check", pii_check_node)
+    workflow.add_node("clean_data", clean_data_node)
+    workflow.add_node("run_eda", run_eda_node)
+
+    workflow.set_entry_point("pii_check")
+
+    workflow.add_conditional_edges(
+        "pii_check",
+        route_after_pii_check,
+        {"clean_data": "clean_data", "end": END},
+    )
+    workflow.add_conditional_edges(
+        "clean_data",
+        route_after_cleaning,
+        {"run_eda": "run_eda", "end": END},
+    )
+    workflow.add_edge("run_eda", END)
 
     return workflow.compile(checkpointer=checkpointer, name=AGENT_NAME)
